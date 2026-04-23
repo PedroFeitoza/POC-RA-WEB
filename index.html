@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <!-- A-Frame -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <!-- AR.js -->
+    <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js/aframe/build/aframe-ar.min.js"></script>
+    <!-- Gestos -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-gesture-component/dist/aframe-gesture-component.min.js"></script>
+
+    <style>
+      #logBox {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        width: 300px;
+        height: 220px;
+        padding: 10px;
+        background: rgba(0,0,0,0.75);
+        color: #fff;
+        font-size: 13px;
+        border-radius: 8px;
+        overflow-y: auto;
+        display: block;
+        z-index: 9999;
+      }
+    </style>
+  </head>
+
+  <body style="margin:0; overflow:hidden;">
+
+    <div id="logBox"></div>
+
+    <a-scene
+      vr-mode-ui="enabled:false"
+      embedded
+      arjs="sourceType: webcam; debugUIEnabled: true;"
+      gesture-detector>
+
+      <a-marker id="marker" type="pattern" url="./dog-marker.patt">
+        <a-box id="box"
+          class="interact"
+          position="0 0.5 0"
+          rotation="0 45 0"
+          color="red"
+          gesture-handler>
+        </a-box>
+      </a-marker>
+
+      <a-entity 
+        camera
+        cursor="fuse:false; rayOrigin:mouse"
+        raycaster="objects: .interact">
+      </a-entity>
+
+    </a-scene>
+
+    <script>
+      const logBox = document.getElementById("logBox");
+      const logList = [];
+
+      function addLog(msg) {
+        const time = new Date().toLocaleTimeString();
+        const formatted = `[${time}] ${msg}`;
+        console.log(formatted);
+
+        logList.push(formatted);
+
+        // Sempre atualizar a caixa
+        logBox.innerHTML = logList.join("<br>");
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      addLog("Sistema iniciado...");
+
+      window.onerror = function(msg, url, line, col, error) {
+        addLog("ERRO: " + msg);
+      };
+
+      // =========================
+      // DETECTAR MARKER
+      // =========================
+      const marker = document.getElementById("marker");
+
+      marker.addEventListener("markerFound", () => {
+        addLog("Marker detectado!");
+      });
+
+      marker.addEventListener("markerLost", () => {
+        addLog("Marker perdido.");
+      });
+
+      // =========================
+      // ALTERAR COR NO CLICK
+      // =========================
+      const box = document.getElementById("box");
+      const colors = ["red", "blue", "green", "yellow", "purple", "orange"];
+      let index = 0;
+
+      box.addEventListener("click", () => {
+        index = (index + 1) % colors.length;
+        const newColor = colors[index];
+        box.setAttribute("color", newColor);
+        addLog("Cor alterada para: " + newColor);
+      });
+
+      // =========================
+      // GESTOS
+      // =========================
+      document.addEventListener("gesture-start", e => {
+        addLog("Gesto iniciado: " + JSON.stringify(e.detail));
+      });
+
+      document.addEventListener("gesture-change", e => {
+        addLog("Gesto mudando: " + JSON.stringify(e.detail));
+      });
+
+      document.addEventListener("gesture-end", e => {
+        addLog("Gesto finalizado: " + JSON.stringify(e.detail));
+      });
+    </script>
+
+  </body>
+</html>
